@@ -23,523 +23,732 @@
     body {
       font-family: 'Inter', sans-serif;
     }
+    .sidebar-transition {
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans overflow-x-hidden">
 
-  <!-- ========================================== -->
-  <!-- HEADER & USER ROLE SIMULATOR -->
-  <!-- ========================================== -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        
-        <!-- LOGO & TITLE -->
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <div class="flex flex-1 min-h-screen">
+
+    <!-- ========================================== -->
+    <!-- LEFT COLLAPSIBLE SIDEBAR -->
+    <!-- ========================================== -->
+    <aside id="appSidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shadow-xl -translate-x-full lg:translate-x-0 shrink-0">
+      
+      <!-- TOP BRAND & COLLAPSE BUTTON -->
+      <div>
+        <div class="h-16 flex items-center justify-between px-4 border-b border-slate-800">
+          <div class="flex items-center space-x-3 overflow-hidden">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-slate-900 font-bold shadow shrink-0">
+              <i data-lucide="building" class="w-5 h-5"></i>
+            </div>
+            <div class="sidebar-label whitespace-nowrap">
+              <h1 class="text-base font-bold tracking-tight text-white leading-tight">SGIE - Centros</h1>
+              <p class="text-[11px] text-slate-400">Control Financiero</p>
+            </div>
+          </div>
+
+          <!-- Desktop Collapse Button -->
+          <button onclick="toggleDesktopSidebar()" class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Plegar / Expandir menú">
+            <i id="desktopCollapseIcon" data-lucide="panel-left-close" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Mobile Close Button -->
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- NAVIGATION ITEMS -->
+        <nav class="p-3 space-y-1.5 mt-2">
+          <button
+            id="tabBtn-home"
+            onclick="switchTab('home')"
+            title="Inicio Rápido"
+            class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 text-white shadow-sm transition"
+          >
+            <i data-lucide="home" class="w-5 h-5 shrink-0"></i>
+            <span class="sidebar-label whitespace-nowrap">Inicio Rápido</span>
+          </button>
+
+          <button
+            id="tabBtn-dashboard"
+            onclick="switchTab('dashboard')"
+            title="Reportes y Gráficos"
+            class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            <i data-lucide="pie-chart" class="w-5 h-5 shrink-0"></i>
+            <span class="sidebar-label whitespace-nowrap">Reportes y Gráficos</span>
+          </button>
+
+          <button
+            id="tabBtn-budget"
+            onclick="switchTab('budget')"
+            title="Presupuesto (Anual / Mensual)"
+            class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            <i data-lucide="calculator" class="w-5 h-5 shrink-0"></i>
+            <span class="sidebar-label whitespace-nowrap">Presupuesto</span>
+          </button>
+
+          <button
+            id="tabBtn-transactions"
+            onclick="switchTab('transactions')"
+            title="Ingresos y Egresos"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            <div class="flex items-center space-x-3 overflow-hidden">
+              <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Ingresos y Egresos</span>
+            </div>
+            <span id="badgeTxCount" class="sidebar-label bg-slate-800 text-amber-400 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+          </button>
+
+          <button
+            id="tabBtn-centers"
+            onclick="switchTab('centers')"
+            title="Centros"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            <div class="flex items-center space-x-3 overflow-hidden">
+              <i data-lucide="building-2" class="w-5 h-5 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Centros</span>
+            </div>
+            <span id="badgeCentersCount" class="sidebar-label bg-slate-800 text-slate-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+          </button>
+
+          <button
+            id="tabBtn-admin"
+            onclick="switchTab('admin')"
+            title="Módulo Admin / Roles"
+            class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition hidden"
+          >
+            <i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i>
+            <span class="sidebar-label whitespace-nowrap">Admin / Roles</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- BOTTOM USER INFO IN SIDEBAR -->
+      <div class="p-3 border-t border-slate-800">
+        <div class="bg-slate-800/70 rounded-xl p-3 flex items-center space-x-3 overflow-hidden">
+          <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </div>
+          <div class="sidebar-label overflow-hidden">
+            <p id="sidebarUserName" class="text-xs font-bold text-white truncate">Usuario</p>
+            <p id="sidebarUserRole" class="text-[11px] text-slate-400 truncate">Rol</p>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- RIGHT CONTENT AREA (TOPBAR + MAIN) -->
+    <!-- ========================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER BAR -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-20 h-16 px-4 sm:px-6 flex items-center justify-between shadow-2xs">
         <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-slate-900 font-bold shadow">
-            <i data-lucide="building" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h1 class="text-lg font-bold tracking-tight text-white leading-tight">
-              SGIE - Centros
-            </h1>
-            <p class="text-xs text-slate-400">Control Financiero Institucional</p>
-          </div>
+          <!-- Mobile Hamburger Button -->
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+          <span id="topBarPageTitle" class="text-base sm:text-lg font-bold text-slate-800">Inicio Rápido</span>
         </div>
 
         <!-- ROLE / USER SIMULATOR -->
-        <div class="flex items-center space-x-4">
-          <div class="hidden sm:flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-            <span class="text-xs text-slate-400 font-medium">Simular usuario:</span>
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span class="hidden md:inline text-xs text-slate-500 font-medium">Simular usuario:</span>
             <select 
               id="userSimSelect"
               onchange="changeSimulatedUser(this.value)"
-              class="bg-slate-900 text-amber-300 text-xs font-semibold rounded px-2 py-1 focus:outline-none border border-slate-700 cursor-pointer"
+              class="bg-transparent text-slate-800 text-xs font-bold focus:outline-none cursor-pointer max-w-[160px] sm:max-w-none"
             >
               <!-- Populated via JS -->
             </select>
           </div>
 
           <!-- ROLE BADGE -->
-          <div id="roleBadgeContainer" class="flex items-center">
+          <div id="roleBadgeContainer" class="hidden sm:flex items-center">
             <!-- Populated via JS -->
           </div>
         </div>
+      </header>
 
-      </div>
-    </div>
-  </header>
-
-  <!-- ========================================== -->
-  <!-- MAIN CONTAINER -->
-  <!-- ========================================== -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
-    
-    <!-- TOP CONTEXT BANNER -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Acceso Actual</span>
-        <h2 id="currentAccessTitle" class="text-xl font-bold text-slate-800">
-          Cargando...
-        </h2>
-        <p id="currentAccessDesc" class="text-xs text-slate-500 mt-0.5">
-          Cargando detalles de sesión...
-        </p>
-      </div>
-
-      <!-- QUICK TRANSACTION BUTTON -->
-      <button
-        id="btnNewTransactionHeader"
-        onclick="openTransactionModal()"
-        class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition shadow-sm"
-      >
-        <i data-lucide="plus-circle" class="w-5 h-5"></i>
-        <span>Registrar Movimiento</span>
-      </button>
-    </div>
-
-    <!-- TABS NAVIGATION -->
-    <div class="flex border-b border-slate-200 mb-6 space-x-6 overflow-x-auto">
-      <button
-        id="tabBtn-dashboard"
-        onclick="switchTab('dashboard')"
-        class="pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-amber-600 text-amber-600 whitespace-nowrap"
-      >
-        <i data-lucide="pie-chart" class="w-4 h-4"></i>
-        <span>Dashboard Principal</span>
-      </button>
-
-      <button
-        id="tabBtn-budget"
-        onclick="switchTab('budget')"
-        class="pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap"
-      >
-        <i data-lucide="calculator" class="w-4 h-4"></i>
-        <span>Presupuesto (Anual / Mensual)</span>
-      </button>
-
-      <button
-        id="tabBtn-transactions"
-        onclick="switchTab('transactions')"
-        class="pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap"
-      >
-        <i data-lucide="file-text" class="w-4 h-4"></i>
-        <span>Ingresos y Egresos</span>
-        <span id="badgeTxCount" class="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full font-bold ml-1">0</span>
-      </button>
-
-      <button
-        id="tabBtn-centers"
-        onclick="switchTab('centers')"
-        class="pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap"
-      >
-        <i data-lucide="building-2" class="w-4 h-4"></i>
-        <span>Centros (<span id="badgeCentersCount">0</span>)</span>
-      </button>
-
-      <button
-        id="tabBtn-admin"
-        onclick="switchTab('admin')"
-        class="pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap hidden"
-      >
-        <i data-lucide="shield-check" class="w-4 h-4"></i>
-        <span>Módulo Admin / Roles</span>
-      </button>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- TAB 1: DASHBOARD -->
-    <!-- ========================================== -->
-    <section id="tab-dashboard" class="space-y-6">
-      
-      <!-- FILTER BAR FOR DASHBOARD -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex items-center space-x-2 text-sm text-slate-600 font-semibold">
-          <i data-lucide="filter" class="w-4 h-4 text-slate-400"></i>
-          <span>Filtros Dashboard:</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <select
-            id="dashCenterFilter"
-            onchange="renderDashboard()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
-          >
-            <!-- Populated JS -->
-          </select>
-          <select
-            id="dashScopeFilter"
-            onchange="renderDashboard()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
-          >
-            <option value="ALL">🌐 Todas las Contabilidades</option>
-            <option value="Institucional">🏢 Contabilidad Institucional</option>
-            <option value="Personal">👤 Contabilidad Personal</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- KPI METRICS CARDS -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Ingresos</p>
-            <h3 id="kpiIngresos" class="text-2xl font-black text-emerald-600 mt-1">$0.00</h3>
-            <div class="flex items-center text-emerald-600 text-xs font-semibold mt-2">
-              <i data-lucide="arrow-up-right" class="w-4 h-4 mr-0.5"></i>
-              <span>Entradas consolidadas</span>
-            </div>
-          </div>
-          <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="trending-up" class="w-6 h-6"></i>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Egresos</p>
-            <h3 id="kpiEgresos" class="text-2xl font-black text-rose-600 mt-1">$0.00</h3>
-            <div class="flex items-center text-rose-600 text-xs font-semibold mt-2">
-              <i data-lucide="arrow-down-right" class="w-4 h-4 mr-0.5"></i>
-              <span>Salidas y Gastos</span>
-            </div>
-          </div>
-          <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center">
-            <i data-lucide="trending-down" class="w-6 h-6"></i>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Balance Operativo</p>
-            <h3 id="kpiBalance" class="text-2xl font-black text-indigo-600 mt-1">$0.00</h3>
-            <div class="flex items-center text-slate-500 text-xs font-semibold mt-2">
-              <span>Disponibilidad líquida</span>
-            </div>
-          </div>
-          <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="dollar-sign" class="w-6 h-6"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- CHARTS ROW -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <h3 class="text-base font-bold text-slate-800">Comparativa Ingresos vs Egresos por Centro</h3>
-          <p class="text-xs text-slate-500 mb-4">Relación de movimientos acumulados</p>
-          <div class="h-64 relative">
-            <canvas id="barChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <h3 class="text-base font-bold text-slate-800">Distribución por Partidas</h3>
-          <p class="text-xs text-slate-500 mb-4">Participación por categoría contable</p>
-          <div class="h-64 relative flex items-center justify-center">
-            <canvas id="pieChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- RECENT TRANSACTIONS -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-slate-800">Últimos Registros</h3>
-          <button onclick="switchTab('transactions')" class="text-xs font-semibold text-amber-600 hover:text-amber-700">
-            Ver todas las transacciones →
-          </button>
-        </div>
-        <div id="recentTransactionsList" class="divide-y divide-slate-100">
-          <!-- Populated JS -->
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 2: PRESUPUESTO ANUAL Y MENSUAL POR CENTRO -->
-    <!-- ========================================== -->
-    <section id="tab-budget" class="space-y-6 hidden">
-      
-      <!-- HEADER PRESUPUESTO -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Planificación del Ejercicio</span>
-          <h3 class="text-lg font-bold text-slate-800">Definición & Control de Presupuesto por Centro</h3>
-          <p class="text-xs text-slate-500">Configuración del presupuesto inicial (Anual / Mensual) por partidas y comparación vs. ejecución real</p>
-        </div>
+      <!-- MAIN CONTAINER -->
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
         
-        <div class="flex flex-wrap items-center gap-3">
-          <select
-            id="budgetCenterFilter"
-            onchange="renderBudgetTab()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
-          >
-            <!-- Populated JS -->
-          </select>
+        <!-- TOP CONTEXT BANNER -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Acceso Actual</span>
+            <h2 id="currentAccessTitle" class="text-xl font-bold text-slate-800">
+              Cargando...
+            </h2>
+            <p id="currentAccessDesc" class="text-xs text-slate-500 mt-0.5">
+              Cargando detalles de sesión...
+            </p>
+          </div>
 
-          <select
-            id="budgetMonthFilter"
-            onchange="renderBudgetTab()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
-          >
-            <option value="ALL">📅 Todo el Año (Proyectado)</option>
-            <option value="1">Enero</option>
-            <option value="2">Febrero</option>
-            <option value="3">Marzo</option>
-            <option value="4">Abril</option>
-            <option value="5">Mayo</option>
-            <option value="6">Junio</option>
-            <option value="7">Julio</option>
-            <option value="8">Agosto</option>
-            <option value="9">Septiembre</option>
-            <option value="10" selected>Octubre</option>
-            <option value="11">Noviembre</option>
-            <option value="12">Diciembre</option>
-          </select>
-
-          <select
-            id="budgetScopeFilter"
-            onchange="renderBudgetTab()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
-          >
-            <option value="Institucional">🏢 Contabilidad Institucional</option>
-            <option value="Personal">👤 Contabilidad Personal</option>
-          </select>
-
+          <!-- QUICK TRANSACTION BUTTON -->
           <button
-            id="btnEditBudgetPlan"
-            onclick="openBudgetEditModal()"
-            class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2.5 rounded-lg flex items-center space-x-1.5 shadow-sm"
+            id="btnNewTransactionHeader"
+            onclick="openTransactionModal()"
+            class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition shadow-sm"
           >
-            <i data-lucide="edit-3" class="w-4 h-4"></i>
-            <span>Cargar / Editar Presupuesto</span>
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            <span>Registrar Movimiento</span>
           </button>
         </div>
-      </div>
 
-      <!-- PRESUPUESTO SUMMARY CARDS -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white p-5 rounded-xl border border-slate-200">
-          <span class="text-xs text-slate-400 font-bold uppercase">Presupuesto Asignado</span>
-          <h4 id="bgTotalPlanned" class="text-2xl font-black text-slate-800 mt-1">$0.00</h4>
-          <span id="bgPlannedSublabel" class="text-xs text-slate-500">Monto planificado para el periodo</span>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-slate-200">
-          <span class="text-xs text-slate-400 font-bold uppercase">Ejecución Real</span>
-          <h4 id="bgTotalExecuted" class="text-2xl font-black text-amber-600 mt-1">$0.00</h4>
-          <span class="text-xs text-slate-500">Transacciones reales registradas</span>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-slate-200">
-          <span class="text-xs text-slate-400 font-bold uppercase">% Cumplimiento / Desviación</span>
-          <h4 id="bgTotalPercent" class="text-2xl font-black text-indigo-600 mt-1">0%</h4>
-          <span class="text-xs text-slate-500">Porcentaje de avance ejecutado</span>
-        </div>
-      </div>
-
-      <!-- TABLA COMPARATIVA DE PRESUPUESTO -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-          <h4 class="text-sm font-bold text-slate-800">Desglose Presupuestario por Partida</h4>
-          <span id="budgetTypeLabel" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">Contabilidad Institucional</span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-4">Partida / Categoría</th>
-                <th class="py-3 px-4">Tipo</th>
-                <th class="py-3 px-4 text-right">Presupuesto Proyectado</th>
-                <th class="py-3 px-4 text-right">Ejecutado Real</th>
-                <th class="py-3 px-4 text-right">Diferencia</th>
-                <th class="py-3 px-4 text-center">Avance (%)</th>
-              </tr>
-            </thead>
-            <tbody id="budgetTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: TRANSACTIONS (INGRESOS Y EGRESOS) -->
-    <!-- ========================================== -->
-    <section id="tab-transactions" class="space-y-6 hidden">
-      
-      <!-- TOOLBAR & FILTERS -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
-        
-        <!-- SEARCH -->
-        <div class="relative w-full md:w-64">
-          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
-          <input
-            type="text"
-            id="txSearchInput"
-            oninput="renderTransactionsTable()"
-            placeholder="Buscar concepto o referencia..."
-            class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-          />
-        </div>
-
-        <!-- FILTERS -->
-        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <!-- ========================================== -->
+        <!-- TAB 0: INICIO RÁPIDO (VISTA SIMPLIFICADA) -->
+        <!-- ========================================== -->
+        <section id="tab-home" class="space-y-8">
           
-          <select
-            id="txScopeFilter"
-            onchange="renderTransactionsTable()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
-          >
-            <option value="ALL">📁 Todas las Áreas</option>
-            <option value="Institucional">🏢 Institucional</option>
-            <option value="Personal">👤 Personal</option>
-          </select>
+          <!-- 3 INDICADORES PRINCIPALES GIGANTES -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-6 flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-slate-500">Dinero que ha Ingresado</p>
+                <h3 id="homeKpiIngresos" class="text-3xl font-black text-emerald-600 mt-2">$0.00</h3>
+                <p class="text-xs text-slate-400 mt-1">Total acumulado recibido</p>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="arrow-down-left" class="w-8 h-8"></i>
+              </div>
+            </div>
 
-          <select
-            id="txCenterFilter"
-            onchange="renderTransactionsTable()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-medium"
-          >
-            <option value="ALL">🏢 Todos los Centros</option>
-          </select>
+            <div class="bg-white rounded-2xl shadow-sm border border-rose-200 p-6 flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-slate-500">Dinero que ha Salido</p>
+                <h3 id="homeKpiEgresos" class="text-3xl font-black text-rose-600 mt-2">$0.00</h3>
+                <p class="text-xs text-slate-400 mt-1">Total acumulado en gastos</p>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="arrow-up-right" class="w-8 h-8"></i>
+              </div>
+            </div>
 
-          <select
-            id="txTypeFilter"
-            onchange="renderTransactionsTable()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-medium"
-          >
-            <option value="ALL">🔄 Todos los Tipos</option>
-            <option value="ingreso">🟢 Ingresos</option>
-            <option value="egreso">🔴 Egresos</option>
-          </select>
+            <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-6 flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-slate-500">Saldo Disponible Hoy</p>
+                <h3 id="homeKpiBalance" class="text-3xl font-black text-indigo-600 mt-2">$0.00</h3>
+                <p class="text-xs text-slate-400 mt-1">Diferencia entre ingresos y gastos</p>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i data-lucide="wallet" class="w-8 h-8"></i>
+              </div>
+            </div>
+          </div>
 
-          <select
-            id="txAccountFilter"
-            onchange="renderTransactionsTable()"
-            class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-medium"
-          >
-            <option value="ALL">💳 Origen / Cuenta (Todas)</option>
-            <option value="Caja Chica (Cash USD)">💵 Caja Chica (Cash USD)</option>
-            <option value="Zelle">⚡ Zelle</option>
-            <option value="Bank of America (BofA)">🏦 Bank of America (BofA)</option>
-            <option value="Mercantil">🏦 Banco Mercantil</option>
-            <option value="Banesco">🏦 Banesco</option>
-            <option value="Provincial">🏦 BBVA Provincial</option>
-            <option value="Banesco Panamá">🏦 Banesco Panamá</option>
-            <option value="BNC">🏦 Banco Nacional de Crédito</option>
-          </select>
+          <!-- ACCIONES PRINCIPALES (4 BOTONES GRANDES) -->
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800 mb-4">¿Qué deseas hacer hoy?</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              
+              <!-- BOTÓN 1: REGISTRAR INGRESO -->
+              <button
+                id="btnHomeIngreso"
+                onclick="openTransactionModalWithType('ingreso')"
+                class="group bg-white hover:bg-emerald-600 border-2 border-emerald-200 hover:border-emerald-600 rounded-2xl p-6 text-left transition-all shadow-sm hover:shadow-md flex flex-col justify-between h-44"
+              >
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 group-hover:bg-white/20 text-emerald-600 group-hover:text-white flex items-center justify-center transition">
+                  <i data-lucide="plus-circle" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-white">Registrar un Ingreso</h4>
+                  <p class="text-xs text-slate-500 group-hover:text-emerald-100 mt-1">Anotar dinero que entra por pensiones, aportes o donativos.</p>
+                </div>
+              </button>
 
-          <button 
-            onclick="resetTxFilters()"
-            class="p-2 text-slate-400 hover:text-slate-600 rounded-lg border border-slate-200"
-            title="Limpiar filtros"
-          >
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          </button>
-        </div>
+              <!-- BOTÓN 2: REGISTRAR EGRESO -->
+              <button
+                id="btnHomeEgreso"
+                onclick="openTransactionModalWithType('egreso')"
+                class="group bg-white hover:bg-rose-600 border-2 border-rose-200 hover:border-rose-600 rounded-2xl p-6 text-left transition-all shadow-sm hover:shadow-md flex flex-col justify-between h-44"
+              >
+                <div class="w-12 h-12 rounded-xl bg-rose-100 group-hover:bg-white/20 text-rose-600 group-hover:text-white flex items-center justify-center transition">
+                  <i data-lucide="minus-circle" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-white">Registrar un Gasto</h4>
+                  <p class="text-xs text-slate-500 group-hover:text-rose-100 mt-1">Anotar pagos de servicios, compras o salidas.</p>
+                </div>
+              </button>
 
-      </div>
+              <!-- BOTÓN 3: VER MOVIMIENTOS -->
+              <button
+                onclick="switchTab('transactions')"
+                class="group bg-white hover:bg-slate-800 border-2 border-slate-200 hover:border-slate-800 rounded-2xl p-6 text-left transition-all shadow-sm hover:shadow-md flex flex-col justify-between h-44"
+              >
+                <div class="w-12 h-12 rounded-xl bg-slate-100 group-hover:bg-white/20 text-slate-700 group-hover:text-white flex items-center justify-center transition">
+                  <i data-lucide="list-checks" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-white">Consultar Movimientos</h4>
+                  <p class="text-xs text-slate-500 group-hover:text-slate-300 mt-1">Revisar la lista de todo lo que se ha anotado.</p>
+                </div>
+              </button>
 
-      <!-- TABLE -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-4">Fecha</th>
-                <th class="py-3 px-4">Centro</th>
-                <th class="py-3 px-4">Origen / Banco</th>
-                <th class="py-3 px-4">Ámbito</th>
-                <th class="py-3 px-4">Tipo</th>
-                <th class="py-3 px-4">Partida / Categoría</th>
-                <th class="py-3 px-4">Concepto / Descripción</th>
-                <th class="py-3 px-4 text-right">Monto</th>
-                <th class="py-3 px-4 text-center">Registrado por</th>
-              </tr>
-            </thead>
-            <tbody id="txTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- BOTÓN 4: PRESUPUESTO Y REPORTES -->
+              <button
+                onclick="switchTab('budget')"
+                class="group bg-white hover:bg-amber-600 border-2 border-amber-200 hover:border-amber-600 rounded-2xl p-6 text-left transition-all shadow-sm hover:shadow-md flex flex-col justify-between h-44"
+              >
+                <div class="w-12 h-12 rounded-xl bg-amber-100 group-hover:bg-white/20 text-amber-600 group-hover:text-white flex items-center justify-center transition">
+                  <i data-lucide="calculator" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-white">Ver Presupuesto</h4>
+                  <p class="text-xs text-slate-500 group-hover:text-amber-100 mt-1">Comparar lo gastado contra el plan del año.</p>
+                </div>
+              </button>
+
+            </div>
+          </div>
+
+          <!-- ACCESOS RÁPIDOS SECUNDARIOS -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+              <div class="p-2.5 bg-slate-100 rounded-xl text-slate-600">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-800">Otras opciones del sistema</h4>
+                <p class="text-xs text-slate-500">Accede a gráficos detallados o directorio de sedes</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="switchTab('dashboard')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                <span>Ver Gráficos Detallados</span>
+              </button>
+              <button onclick="switchTab('centers')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+                <span>Directorio de Centros</span>
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: DASHBOARD (REPORTES Y GRÁFICOS) -->
+        <!-- ========================================== -->
+        <section id="tab-dashboard" class="space-y-6 hidden">
+          
+          <!-- FILTER BAR FOR DASHBOARD -->
+          <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center space-x-2 text-sm text-slate-600 font-medium">
+              <i data-lucide="filter" class="w-4 h-4 text-slate-400"></i>
+              <span>Filtrar Reportes:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+              <select
+                id="dashCenterFilter"
+                onchange="renderDashboard()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
+              >
+                <option value="ALL">🏛️ Todos los Centros Consolidados</option>
+              </select>
+
+              <select
+                id="dashScopeFilter"
+                onchange="renderDashboard()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
+              >
+                <option value="ALL">📁 Todas las Áreas Contables</option>
+                <option value="Institucional">🏢 Contabilidad Institucional</option>
+                <option value="Personal">👤 Contabilidad Personal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KPI METRICS CARDS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Ingresos</p>
+                <h3 id="kpiIngresos" class="text-2xl font-black text-emerald-600 mt-1">$0.00</h3>
+                <div class="flex items-center text-emerald-600 text-xs font-semibold mt-2">
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 mr-0.5"></i>
+                  <span>Entradas registradas</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Egresos</p>
+                <h3 id="kpiEgresos" class="text-2xl font-black text-rose-600 mt-1">$0.00</h3>
+                <div class="flex items-center text-rose-600 text-xs font-semibold mt-2">
+                  <i data-lucide="arrow-down-right" class="w-4 h-4 mr-0.5"></i>
+                  <span>Salidas y Gastos</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="trending-down" class="w-6 h-6"></i>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Balance Operativo</p>
+                <h3 id="kpiBalance" class="text-2xl font-black text-indigo-600 mt-1">$0.00</h3>
+                <div class="flex items-center text-slate-500 text-xs font-semibold mt-2">
+                  <span>Superávit / Líquido disponible</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHARTS ROW -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <h3 class="text-base font-bold text-slate-800">Comparativa por Centro</h3>
+              <p class="text-xs text-slate-500 mb-4">Relación de Ingresos vs Egresos por sede</p>
+              <div class="h-64 relative">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <h3 class="text-base font-bold text-slate-800">Distribución de Movimientos</h3>
+              <p class="text-xs text-slate-500 mb-4">Monto total agrupado por Partidas / Categorías</p>
+              <div class="h-64 relative">
+                <canvas id="pieChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- ULTIMOS MOVIMIENTOS RESUMEN -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-800">Últimos Registros</h3>
+              <button 
+                onclick="switchTab('transactions')"
+                class="text-xs font-semibold text-amber-600 hover:text-amber-700 inline-flex items-center space-x-1"
+              >
+                <span>Ver todas las transacciones</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="recentTransactionsList" class="divide-y divide-slate-100">
               <!-- Populated via JS -->
-            </tbody>
-          </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: PRESUPUESTO (ANUAL / MENSUAL) -->
+        <!-- ========================================== -->
+        <section id="tab-budget" class="space-y-6 hidden">
+          
+          <!-- HEADER & CONTROLS -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Planificación y Ejecución Presupuestaria</h3>
+              <p class="text-xs text-slate-500">Compara el presupuesto proyectado contra los movimientos reales</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+              <select
+                id="budgetCenterFilter"
+                onchange="renderBudgetTab()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
+              >
+                <!-- Populated via JS -->
+              </select>
+
+              <select
+                id="budgetMonthFilter"
+                onchange="renderBudgetTab()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
+              >
+                <option value="ALL">📅 Todo el Año (Proyectado)</option>
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10" selected>Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+
+              <select
+                id="budgetScopeFilter"
+                onchange="renderBudgetTab()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
+              >
+                <option value="Institucional">🏢 Contabilidad Institucional</option>
+                <option value="Personal">👤 Contabilidad Personal</option>
+              </select>
+
+              <button
+                id="btnEditBudgetPlan"
+                onclick="openBudgetEditModal()"
+                class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2.5 rounded-lg flex items-center space-x-1.5 shadow-sm"
+              >
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>Cargar / Editar Presupuesto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PRESUPUESTO SUMMARY CARDS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-5 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-400 font-bold uppercase">Presupuesto Asignado</span>
+              <h4 id="bgTotalPlanned" class="text-2xl font-black text-slate-800 mt-1">$0.00</h4>
+              <span id="bgPlannedSublabel" class="text-xs text-slate-500">Monto planificado para el periodo</span>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-400 font-bold uppercase">Ejecución Real</span>
+              <h4 id="bgTotalExecuted" class="text-2xl font-black text-amber-600 mt-1">$0.00</h4>
+              <span class="text-xs text-slate-500">Transacciones reales registradas</span>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200">
+              <span class="text-xs text-slate-400 font-bold uppercase">% Cumplimiento / Desviación</span>
+              <h4 id="bgTotalPercent" class="text-2xl font-black text-indigo-600 mt-1">0%</h4>
+              <span class="text-xs text-slate-500">Porcentaje de avance ejecutado</span>
+            </div>
+          </div>
+
+          <!-- TABLA COMPARATIVA DE PRESUPUESTO -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+              <h4 class="text-sm font-bold text-slate-800">Desglose Presupuestario por Partida</h4>
+              <span id="budgetTypeLabel" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-semibold">Contabilidad Institucional</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-4">Partida / Categoría</th>
+                    <th class="py-3 px-4">Tipo</th>
+                    <th class="py-3 px-4 text-right">Presupuesto Proyectado</th>
+                    <th class="py-3 px-4 text-right">Ejecutado Real</th>
+                    <th class="py-3 px-4 text-right">Diferencia</th>
+                    <th class="py-3 px-4 text-center">Avance (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: TRANSACTIONS (INGRESOS Y EGRESOS) -->
+        <!-- ========================================== -->
+        <section id="tab-transactions" class="space-y-6 hidden">
+          
+          <!-- TOOLBAR & FILTERS -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
+            
+            <!-- SEARCH -->
+            <div class="relative w-full md:w-64">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+              <input
+                type="text"
+                id="txSearchInput"
+                oninput="renderTransactionsTable()"
+                placeholder="Buscar concepto o referencia..."
+                class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <!-- FILTERS -->
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+              
+              <select
+                id="txScopeFilter"
+                onchange="renderTransactionsTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-semibold"
+              >
+                <option value="ALL">📁 Todas las Áreas</option>
+                <option value="Institucional">🏢 Institucional</option>
+                <option value="Personal">👤 Personal</option>
+              </select>
+
+              <select
+                id="txCenterFilter"
+                onchange="renderTransactionsTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-medium"
+              >
+                <option value="ALL">🏢 Todos los Centros</option>
+              </select>
+
+              <select
+                id="txTypeFilter"
+                onchange="renderTransactionsTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-medium"
+              >
+                <option value="ALL">🔄 Todos los Tipos</option>
+                <option value="ingreso">🟢 Ingresos</option>
+                <option value="egreso">🔴 Egresos</option>
+              </select>
+
+              <select
+                id="txAccountFilter"
+                onchange="renderTransactionsTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg p-2.5 font-medium"
+              >
+                <option value="ALL">💳 Origen / Cuenta (Todas)</option>
+                <option value="Caja Chica (Cash USD)">💵 Caja Chica (Cash USD)</option>
+                <option value="Zelle">⚡ Zelle</option>
+                <option value="Bank of America (BofA)">🏦 Bank of America (BofA)</option>
+                <option value="Mercantil">🏦 Banco Mercantil</option>
+                <option value="Banesco">🏦 Banesco</option>
+                <option value="Provincial">🏦 BBVA Provincial</option>
+                <option value="Banesco Panamá">🏦 Banesco Panamá</option>
+                <option value="BNC">🏦 Banco Nacional de Crédito</option>
+              </select>
+
+              <button 
+                onclick="resetTxFilters()"
+                class="p-2 text-slate-400 hover:text-slate-600 rounded-lg border border-slate-200"
+                title="Limpiar filtros"
+              >
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- TABLE -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-4">Fecha</th>
+                    <th class="py-3 px-4">Centro</th>
+                    <th class="py-3 px-4">Origen / Banco</th>
+                    <th class="py-3 px-4">Ámbito</th>
+                    <th class="py-3 px-4">Tipo</th>
+                    <th class="py-3 px-4">Partida / Categoría</th>
+                    <th class="py-3 px-4">Concepto / Descripción</th>
+                    <th class="py-3 px-4 text-right">Monto</th>
+                    <th class="py-3 px-4 text-center">Registrado por</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: CENTROS -->
+        <!-- ========================================== -->
+        <section id="tab-centers" class="space-y-6 hidden">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">Directorio de Centros Financieros</h3>
+              <p class="text-xs text-slate-500">Resumen y asignación presupuestaria por centro</p>
+            </div>
+            <button
+              id="btnNewCenter"
+              onclick="openCenterModal()"
+              class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center space-x-2"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Nuevo Centro</span>
+            </button>
+          </div>
+
+          <div id="centersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: ADMIN / ROLES -->
+        <!-- ========================================== -->
+        <section id="tab-admin" class="space-y-6 hidden">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start space-x-3">
+            <i data-lucide="shield-check" class="w-6 h-6 text-amber-700 flex-shrink-0 mt-0.5"></i>
+            <div>
+              <h4 class="text-sm font-bold text-amber-900">Panel de Control de Roles y Accesos</h4>
+              <p class="text-xs text-amber-800 mt-0.5">
+                Gestión centralizada de usuarios, roles en el sistema y asignación de permisos por centros.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+              <h4 class="text-base font-bold text-slate-800">Usuarios Registrados</h4>
+              <button
+                onclick="openUserModal()"
+                class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center space-x-1.5"
+              >
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Crear Usuario</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-4">Usuario</th>
+                    <th class="py-3 px-4">Email</th>
+                    <th class="py-3 px-4">Rol Asignado</th>
+                    <th class="py-3 px-4">Centro Asignado</th>
+                    <th class="py-3 px-4 text-center">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+          SGIE DEMO • Sistema de Gestión de Ingresos y Egresos para Centros • 2026
         </div>
-      </div>
+      </footer>
 
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 4: CENTROS -->
-    <!-- ========================================== -->
-    <section id="tab-centers" class="space-y-6 hidden">
-      <div class="flex justify-between items-center">
-        <div>
-          <h3 class="text-lg font-bold text-slate-800">Directorio de Centros Financieros</h3>
-          <p class="text-xs text-slate-500">Resumen y asignación presupuestaria por centro</p>
-        </div>
-        <button
-          id="btnNewCenter"
-          onclick="openCenterModal()"
-          class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center space-x-2"
-        >
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span>Nuevo Centro</span>
-        </button>
-      </div>
-
-      <div id="centersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Populated via JS -->
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 5: ADMIN / ROLES -->
-    <!-- ========================================== -->
-    <section id="tab-admin" class="space-y-6 hidden">
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start space-x-3">
-        <i data-lucide="shield-check" class="w-6 h-6 text-amber-700 flex-shrink-0 mt-0.5"></i>
-        <div>
-          <h4 class="text-sm font-bold text-amber-900">Panel de Control de Roles y Accesos</h4>
-          <p class="text-xs text-amber-800 mt-0.5">
-            Gestión centralizada de usuarios, roles en el sistema y asignación de permisos por centros.
-          </p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-          <h4 class="text-base font-bold text-slate-800">Usuarios Registrados</h4>
-          <button
-            onclick="openUserModal()"
-            class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center space-x-1.5"
-          >
-            <i data-lucide="user-plus" class="w-4 h-4"></i>
-            <span>Crear Usuario</span>
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-4">Usuario</th>
-                <th class="py-3 px-4">Email</th>
-                <th class="py-3 px-4">Rol Asignado</th>
-                <th class="py-3 px-4">Centro Asignado</th>
-                <th class="py-3 px-4 text-center">Estado</th>
-              </tr>
-            </thead>
-            <tbody id="usersTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
+    </div> <!-- End Right Content Area -->
+  </div> <!-- End Flex Wrapper -->
 
   <!-- ========================================== -->
   <!-- MODALS -->
@@ -755,13 +964,6 @@
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
-      SGIE DEMO • Sistema de Gestión de Ingresos y Egresos para Centros • 2026
-    </div>
-  </footer>
-
   <!-- ========================================== -->
   <!-- JAVASCRIPT APP LOGIC -->
   <!-- ========================================== -->
@@ -826,11 +1028,55 @@
     };
 
     let currentUser = users[0];
-    let activeTab = 'dashboard';
+    let activeTab = 'home';
     let modalTxType = 'ingreso';
+    let isSidebarCollapsed = false;
+
+    const TAB_TITLES = {
+      home: 'Inicio Rápido',
+      dashboard: 'Reportes y Gráficos',
+      budget: 'Presupuesto (Anual / Mensual)',
+      transactions: 'Ingresos y Egresos',
+      centers: 'Directorio de Centros',
+      admin: 'Módulo Admin / Roles'
+    };
 
     let barChartInstance = null;
     let pieChartInstance = null;
+
+    function toggleDesktopSidebar() {
+      isSidebarCollapsed = !isSidebarCollapsed;
+      const sidebar = document.getElementById('appSidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const icon = document.getElementById('desktopCollapseIcon');
+
+      if (isSidebarCollapsed) {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-20');
+        labels.forEach(el => el.classList.add('hidden'));
+        icon.setAttribute('data-lucide', 'panel-left-open');
+      } else {
+        sidebar.classList.remove('w-20');
+        sidebar.classList.add('w-64');
+        labels.forEach(el => el.classList.remove('hidden'));
+        icon.setAttribute('data-lucide', 'panel-left-close');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('mobileBackdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -847,6 +1093,7 @@
 
     function populateUserSimulatorSelect() {
       const select = document.getElementById('userSimSelect');
+      if (!select) return;
       select.innerHTML = users.map(u => `
         <option value="${u.id}" ${u.id === currentUser.id ? 'selected' : ''}>
           ${u.name} (${ROLES_INFO[u.role]?.name || u.role})
@@ -860,7 +1107,7 @@
         currentUser = found;
         updateUserContextUI();
         if (activeTab === 'admin' && currentUser.role !== 'SuperAdmin') {
-          switchTab('dashboard');
+          switchTab('home');
         } else {
           renderCurrentTab();
         }
@@ -871,6 +1118,11 @@
       const roleBadge = document.getElementById('roleBadgeContainer');
       const rInfo = ROLES_INFO[currentUser.role];
       roleBadge.innerHTML = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${rInfo?.badgeBg}">${rInfo?.name}</span>`;
+
+      const sideName = document.getElementById('sidebarUserName');
+      const sideRole = document.getElementById('sidebarUserRole');
+      if (sideName) sideName.innerText = currentUser.name;
+      if (sideRole) sideRole.innerText = rInfo?.name || currentUser.role;
 
       const title = document.getElementById('currentAccessTitle');
       const desc = document.getElementById('currentAccessDesc');
@@ -886,8 +1138,12 @@
 
       if (currentUser.role === 'Auditor') {
         btnHeader.classList.add('hidden');
+        document.getElementById('btnHomeIngreso')?.classList.add('hidden');
+        document.getElementById('btnHomeEgreso')?.classList.add('hidden');
       } else {
         btnHeader.classList.remove('hidden');
+        document.getElementById('btnHomeIngreso')?.classList.remove('hidden');
+        document.getElementById('btnHomeEgreso')?.classList.remove('hidden');
       }
 
       const tabAdmin = document.getElementById('tabBtn-admin');
@@ -908,60 +1164,108 @@
       const optionsHtml = `<option value="ALL">🏛️ Todos los Centros Consolidados</option>` +
         centers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 
-      dashSelect.innerHTML = optionsHtml;
-      txSelect.innerHTML = optionsHtml;
+      if (dashSelect) dashSelect.innerHTML = optionsHtml;
+      if (txSelect) txSelect.innerHTML = optionsHtml;
       if (bgSelect) {
         bgSelect.innerHTML = centers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       }
 
       if (currentUser.centerId !== 'ALL') {
-        dashSelect.value = currentUser.centerId;
-        dashSelect.disabled = true;
-        txSelect.value = currentUser.centerId;
-        txSelect.disabled = true;
+        if (dashSelect) {
+          dashSelect.value = currentUser.centerId;
+          dashSelect.disabled = true;
+        }
+        if (txSelect) {
+          txSelect.value = currentUser.centerId;
+          txSelect.disabled = true;
+        }
         if (bgSelect) {
           bgSelect.value = currentUser.centerId;
           bgSelect.disabled = true;
         }
       } else {
-        dashSelect.disabled = false;
-        txSelect.disabled = false;
+        if (dashSelect) dashSelect.disabled = false;
+        if (txSelect) txSelect.disabled = false;
         if (bgSelect) bgSelect.disabled = false;
       }
 
-      document.getElementById('badgeCentersCount').innerText = centers.length;
+      const badgeCenters = document.getElementById('badgeCentersCount');
+      if (badgeCenters) badgeCenters.innerText = centers.length;
     }
 
     function switchTab(tabName) {
       activeTab = tabName;
-      ['dashboard', 'budget', 'transactions', 'centers', 'admin'].forEach(t => {
+      const topTitle = document.getElementById('topBarPageTitle');
+      if (topTitle) topTitle.innerText = TAB_TITLES[tabName] || 'SGIE';
+
+      ['home', 'dashboard', 'budget', 'transactions', 'centers', 'admin'].forEach(t => {
         const btn = document.getElementById(`tabBtn-${t}`);
         const section = document.getElementById(`tab-${t}`);
         if (btn && section) {
+          const isFlexBetween = (t === 'transactions' || t === 'centers');
+          const baseLayout = isFlexBetween ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition' : 'w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm transition';
+          
           if (t === tabName) {
-            btn.className = "pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-amber-600 text-amber-600 whitespace-nowrap";
+            btn.className = `${baseLayout} font-semibold bg-amber-600 text-white shadow-sm`;
             section.classList.remove('hidden');
           } else {
-            btn.className = "pb-3 px-1 text-sm font-semibold flex items-center space-x-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap";
+            btn.className = `${baseLayout} font-medium text-slate-300 hover:bg-slate-800 hover:text-white`;
             section.classList.add('hidden');
           }
         }
       });
 
+      const sidebar = document.getElementById('appSidebar');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+
       renderCurrentTab();
     }
 
     function renderCurrentTab() {
+      if (activeTab === 'home') renderHomeTab();
       if (activeTab === 'dashboard') renderDashboard();
       if (activeTab === 'budget') renderBudgetTab();
       if (activeTab === 'transactions') renderTransactionsTable();
       if (activeTab === 'centers') renderCentersTab();
       if (activeTab === 'admin') renderAdminTab();
+      
+      const visibleTxCount = transactions.filter(t => currentUser.centerId === 'ALL' || t.centerId === currentUser.centerId).length;
+      const badgeTx = document.getElementById('badgeTxCount');
+      if (badgeTx) badgeTx.innerText = visibleTxCount;
+    }
+
+    function renderHomeTab() {
+      const list = transactions.filter(t => {
+        if (currentUser.centerId !== 'ALL' && t.centerId !== currentUser.centerId) return false;
+        return true;
+      });
+
+      const totalIngresos = list.filter(t => t.type === 'ingreso').reduce((acc, t) => acc + t.amount, 0);
+      const totalEgresos = list.filter(t => t.type === 'egreso').reduce((acc, t) => acc + t.amount, 0);
+      const balance = totalIngresos - totalEgresos;
+
+      const elIng = document.getElementById('homeKpiIngresos');
+      const elEgr = document.getElementById('homeKpiEgresos');
+      const elBal = document.getElementById('homeKpiBalance');
+
+      if (elIng) elIng.innerText = `$${totalIngresos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      if (elEgr) elEgr.innerText = `$${totalEgresos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      if (elBal) elBal.innerText = `$${balance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      lucide.createIcons();
+    }
+
+    function openTransactionModalWithType(type) {
+      openTransactionModal();
+      setTxType(type);
     }
 
     function getFilteredTransactions() {
-      const centerFilterVal = currentUser.centerId !== 'ALL' ? currentUser.centerId : document.getElementById('dashCenterFilter').value;
-      const scopeFilterVal = document.getElementById('dashScopeFilter').value;
+      const dashCenterEl = document.getElementById('dashCenterFilter');
+      const dashScopeEl = document.getElementById('dashScopeFilter');
+      const centerFilterVal = currentUser.centerId !== 'ALL' ? currentUser.centerId : (dashCenterEl ? dashCenterEl.value : 'ALL');
+      const scopeFilterVal = dashScopeEl ? dashScopeEl.value : 'ALL';
       
       return transactions.filter(t => {
         if (currentUser.centerId !== 'ALL' && t.centerId !== currentUser.centerId) return false;
@@ -978,14 +1282,19 @@
       const totalEgresos = list.filter(t => t.type === 'egreso').reduce((acc, t) => acc + t.amount, 0);
       const balance = totalIngresos - totalEgresos;
 
-      document.getElementById('kpiIngresos').innerText = `$${totalIngresos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
-      document.getElementById('kpiEgresos').innerText = `$${totalEgresos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
-      document.getElementById('kpiBalance').innerText = `$${balance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      const kpiIn = document.getElementById('kpiIngresos');
+      const kpiOut = document.getElementById('kpiEgresos');
+      const kpiBal = document.getElementById('kpiBalance');
+
+      if (kpiIn) kpiIn.innerText = `$${totalIngresos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      if (kpiOut) kpiOut.innerText = `$${totalEgresos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+      if (kpiBal) kpiBal.innerText = `$${balance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
 
       renderBarChart();
       renderPieChart(list);
 
       const recentList = document.getElementById('recentTransactionsList');
+      if (!recentList) return;
       const recent = [...list].slice(0, 4);
       
       if (recent.length === 0) {
@@ -1019,7 +1328,8 @@
     }
 
     function renderBudgetTab() {
-      const centerId = document.getElementById('budgetCenterFilter').value || (centers[0]?.id);
+      const centerEl = document.getElementById('budgetCenterFilter');
+      const centerId = (centerEl && centerEl.value) ? centerEl.value : (centers[0]?.id);
       const scope = document.getElementById('budgetScopeFilter').value;
       const monthFilter = document.getElementById('budgetMonthFilter').value;
 
@@ -1096,7 +1406,7 @@
 
       const tbody = document.getElementById('txTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colSpan="9" class="py-6 text-center text-slate-400">No se encontraron transacciones.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">No se encontraron transacciones.</td></tr>`;
         return;
       }
 
@@ -1166,7 +1476,7 @@
                 <span class="text-slate-700 font-bold">${percent}% de $${c.budget.toLocaleString()}</span>
               </div>
               <div class="w-full bg-slate-100 rounded-full h-2">
-                <div className="h-2 rounded-full ${percent > 90 ? 'bg-rose-500' : 'bg-amber-500'}" style="width: ${Math.min(percent, 100)}%"></div>
+                <div class="h-2 rounded-full ${percent > 90 ? 'bg-rose-500' : 'bg-amber-500'}" style="width: ${Math.min(percent, 100)}%"></div>
               </div>
             </div>
           </div>
@@ -1177,6 +1487,7 @@
 
     function renderAdminTab() {
       const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
       tbody.innerHTML = users.map(u => `
         <tr class="hover:bg-slate-50">
           <td class="py-3 px-4 font-bold text-slate-800">${u.name}</td>
@@ -1195,7 +1506,9 @@
     }
 
     function renderBarChart() {
-      const ctx = document.getElementById('barChart').getContext('2d');
+      const barEl = document.getElementById('barChart');
+      if (!barEl) return;
+      const ctx = barEl.getContext('2d');
       if (barChartInstance) barChartInstance.destroy();
 
       const labels = centers.map(c => c.name.replace('Centro Cultural ', '').replace('Residencia Universitaria ', ''));
@@ -1220,7 +1533,9 @@
     }
 
     function renderPieChart(list) {
-      const ctx = document.getElementById('pieChart').getContext('2d');
+      const pieEl = document.getElementById('pieChart');
+      if (!pieEl) return;
+      const ctx = pieEl.getContext('2d');
       if (pieChartInstance) pieChartInstance.destroy();
 
       const catMap = {};
@@ -1249,7 +1564,12 @@
     function openTransactionModal() {
       const select = document.getElementById('formTxCenter');
       select.innerHTML = centers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      if (currentUser.centerId !== 'ALL') select.value = currentUser.centerId;
+      if (currentUser.centerId !== 'ALL') {
+        select.value = currentUser.centerId;
+        select.disabled = true;
+      } else {
+        select.disabled = false;
+      }
       document.getElementById('formTxDate').value = new Date().toISOString().split('T')[0];
       updateFormCategories();
       document.getElementById('modalTransaction').classList.remove('hidden');
@@ -1297,6 +1617,8 @@
         registeredBy: currentUser.name
       });
 
+      document.getElementById('formTxAmount').value = '';
+      document.getElementById('formTxDesc').value = '';
       closeTransactionModal();
       renderCurrentTab();
     }
@@ -1304,6 +1626,12 @@
     function openBudgetEditModal() {
       const select = document.getElementById('formBudgetCenter');
       select.innerHTML = centers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      if (currentUser.centerId !== 'ALL') {
+        select.value = currentUser.centerId;
+        select.disabled = true;
+      } else {
+        select.disabled = false;
+      }
       updateFormBudgetCategories();
       document.getElementById('modalBudgetEdit').classList.remove('hidden');
     }
